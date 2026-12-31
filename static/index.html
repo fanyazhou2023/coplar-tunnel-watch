@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coplar 动态域名服务</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      Coplar 动态域名服务
+      <span class="brand-sub">隧道地址定时通知</span>
+    </div>
+    <div class="top-right">
+      <span id="statePill" class="pill">加载中…</span>
+      <button id="startBtn" class="btn" type="button">启动服务</button>
+      <button id="stopBtn" class="btn ghost" type="button">停止</button>
+      <button id="fetchBtn" class="btn ghost" type="button">立即检查</button>
+      <button id="testBtn" class="btn ghost" type="button">发测试邮件</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <div id="saveBar" class="savebar" hidden>
+    <span>有未保存的修改</span>
+    <button id="saveBtnSticky" class="btn" type="button">保存配置</button>
+  </div>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="card-head">
+        <h2>当前隧道地址</h2>
+        <span id="tunnelMeta" class="muted"></span>
+      </div>
+      <ul id="tunnelList" class="tunnel-list"></ul>
+      <p id="noTunnel" class="muted hint">还没有读取到地址。确认 Coplar 已登录并开启隧道后点「立即检查」。</p>
+      <p id="lastError" class="error" hidden></p>
+      <div class="meta-grid">
+        <div><span class="muted">上次检查</span><b id="fetchedAt">—</b></div>
+        <div><span class="muted">上次发送</span><b id="sentAt">—</b></div>
+        <div><span class="muted">收件人</span><b id="sentTo">—</b></div>
+        <div><span class="muted">检查次数</span><b id="checks">0</b></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Coplar 登录</h2>
+        <span class="muted">本地 Coplar 客户端接口</span>
+      </div>
+      <div class="grid2">
+        <label class="field">
+          <span>服务地址</span>
+          <input id="baseUrl" type="text" placeholder="http://localhost:9200">
+        </label>
+        <label class="field">
+          <span>登录邮箱</span>
+          <input id="accountEmail" type="text" placeholder="name@qq.com" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>登录密码</span>
+          <input id="accountPass" type="password" placeholder="已保存（留空不修改）" autocomplete="new-password">
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>邮件发送</h2>
+        <span class="muted">地址变化时通知收件邮箱</span>
+      </div>
+      <div class="grid3">
+        <label class="field">
+          <span>SMTP 服务器</span>
+          <input id="smtpHost" type="text" placeholder="smtp.qq.com">
+        </label>
+        <label class="field">
+          <span>端口</span>
+          <input id="smtpPort" type="number" placeholder="587">
+        </label>
+        <label class="field">
+          <span>加密方式</span>
+          <select id="smtpSecurity">
+            <option value="starttls">STARTTLS</option>
+            <option value="ssl">SSL</option>
+            <option value="none">不加密</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>发件邮箱</span>
+          <input id="smtpSender" type="text" placeholder="name@qq.com" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>授权码</span>
+          <input id="smtpAuth" type="password" placeholder="已保存（留空不修改）" autocomplete="new-password">
+        </label>
+        <label class="field">
+          <span>发件人昵称</span>
+          <input id="smtpNick" type="text" placeholder="轨迹守护">
+        </label>
+      </div>
+
+      <div class="field">
+        <span>邮件标题</span>
+        <input id="subject" type="text" placeholder="轨迹守护 动态域名">
+      </div>
+
+      <div class="field">
+        <span>收件邮箱（可多个）</span>
+        <div class="recipient-row">
+          <input id="recipientInput" type="text" placeholder="输入邮箱后回车或点添加">
+          <button id="addRecipient" class="btn" type="button">添加</button>
+        </div>
+        <ul id="recipientTags" class="tags"></ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>检查节拍</h2>
+        <span id="intervalLabel" class="muted">120 秒</span>
+      </div>
+      <input id="interval" type="range" min="30" max="3600" step="30" value="120">
+      <div class="range-hints">
+        <span>30 秒</span><span>15 分钟</span><span>30 分钟</span><span>1 小时</span>
+      </div>
+      <label class="check">
+        <input id="changeOnly" type="checkbox" checked>
+        仅在隧道地址变化时发送邮件
+      </label>
+      <div class="actions">
+        <button id="saveBtn" class="btn" type="button">保存配置</button>
+        <span class="muted">保存后立即按新配置检查一次</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>服务设置</h2>
+        <span class="muted">修改后重启控制台生效</span>
+      </div>
+      <div class="grid2">
+        <label class="field">
+          <span>监听地址</span>
+          <input id="serverHost" type="text" placeholder="127.0.0.1">
+        </label>
+        <label class="field">
+          <span>端口</span>
+          <input id="serverPort" type="number" min="1" max="65535" placeholder="9300">
+        </label>
+      </div>
+      <p class="muted hint">
+        127.0.0.1 仅本机访问；改为 0.0.0.0 可供局域网访问（控制台没有登录认证，谨慎开放）。
+        当前访问：<span id="currentUrl"></span>
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>运行日志</h2>
+        <button id="clearLogs" class="link-btn" type="button">清空</button>
+      </div>
+      <ul id="logList" class="log-list"></ul>
+    </section>
+
+    <p class="foot muted">
+      服务只在本机控制台配置；配置文件为 <code>config.json</code>（明文保存授权码，请勿外传）。
+    </p>
+  </main>
+
+  <script src="ui.js"></script>
+</body>
+</html>
