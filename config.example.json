@@ -1,0 +1,23 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 9300
+  },
+  "coplar": {
+    "base_url": "http://localhost:9200",
+    "email": "",
+    "password": ""
+  },
+  "smtp": {
+    "host": "smtp.qq.com",
+    "port": 587,
+    "security": "starttls",
+    "sender": "",
+    "auth_code": "",
+    "nickname": "Coplar 域名服务"
+  },
+  "recipients": [],
+  "subject": "轨迹守护 动态域名",
+  "interval_seconds": 120,
+  "send_on_change_only": true
+}
